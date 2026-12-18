@@ -1,0 +1,33 @@
+name: IAMLeast AWS Policy Security Gate
+description: "Audit AWS IAM policies in CI for privilege escalation, wildcards, and over-scoped grants."
+branding: { icon: shield, color: red }
+inputs:
+  policy:
+    description: Path to an IAM JSON policy
+    required: true
+  fail-on:
+    description: Minimum severity to fail (critical, high, medium, low, none)
+    default: high
+  account-id:
+    description: Optional AWS account ID for trust checks
+    default: ''
+  scope:
+    description: Optional path to approved resource scopes
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.3.13
+    - shell: bash
+      env:
+        IAM_FILE: ${{ inputs.policy }}
+        IAM_THRESHOLD: ${{ inputs.fail-on }}
+        IAM_ACCOUNT: ${{ inputs.account-id }}
+        IAM_SCOPE: ${{ inputs.scope }}
+      run: |
+        args=()
+        if [[ -n "$IAM_ACCOUNT" ]]; then args+=(--account-id "$IAM_ACCOUNT"); fi
+        if [[ -n "$IAM_SCOPE" ]]; then args+=(--scope "$IAM_SCOPE"); fi
+        bun "$GITHUB_ACTION_PATH/src/cli.ts" check "$IAM_FILE" --format github --fail-on "$IAM_THRESHOLD" --summary "$GITHUB_STEP_SUMMARY" "${args[@]}"

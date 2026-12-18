@@ -1,0 +1,18 @@
+{
+  "name": "iamleast",
+  "version": "1.0.0",
+  "description": "Audit AWS IAM policies in CI for privilege escalation, wildcards, and over-scoped grants.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://iamleast.borean.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/borean-dev/iamleast.git"
+  },
+  "bin": {
+    "iamleast": "src/cli.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}
